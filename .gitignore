@@ -5,3 +5,8 @@ storage/uploads/*
 !storage/uploads/.gitkeep
 *.tsbuildinfo
 next-env.d.ts
+.neon
+.env.local
+.env*.local
+.neon_key.txt
+.env.neon
