@@ -126,3 +126,9 @@ export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Enter your current password"),
   newPassword: passwordRule,
 });
+
+export const updateProfileSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name").max(120),
+  email: emailField,
+  currentPassword: z.string().min(1, "Enter your current password"),
+});

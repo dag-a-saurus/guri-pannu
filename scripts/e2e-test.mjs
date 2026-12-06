@@ -259,6 +259,24 @@ async function main() {
   r = await req(`/api/admin/categories/${catId}`, { method: "DELETE" });
   check("empty category can be deleted", r.status === 200);
 
+  console.log("\nAdmin login details (name & email)");
+  r = await req("/api/admin/account/profile", { method: "PUT", json: { name: "Shop Owner", email: "owner.test@gmail.com", currentPassword: "wrong" } });
+  check("email change requires correct current password", r.status === 422);
+  r = await req("/api/admin/account/profile", { method: "PUT", json: { name: "Shop Owner", email: "not-an-email", currentPassword: PASSWORD } });
+  check("invalid email rejected", r.status === 422);
+  r = await req("/api/admin/account/profile", { method: "PUT", json: { name: "Shop Owner", email: "Owner.Test@Gmail.com", currentPassword: PASSWORD } });
+  check("admin can change own email (stored lowercase)", r.status === 200 && r.data?.email === "owner.test@gmail.com");
+  r = await req("/api/admin/ping", { method: "POST" });
+  check("session stays valid after email change", r.status === 200);
+  const saved = cookie; cookie = "";
+  r = await req("/api/auth/login", { method: "POST", json: { email: "owner.test@gmail.com", password: PASSWORD }, auth: false });
+  check("can log in with the new email", r.status === 200);
+  r = await req("/api/auth/login", { method: "POST", json: { email: EMAIL, password: PASSWORD }, auth: false });
+  check("old email no longer works", r.status === 401);
+  cookie = saved;
+  r = await req("/api/admin/account/profile", { method: "PUT", json: { name: "Administrator", email: EMAIL, currentPassword: PASSWORD } });
+  check("email restored", r.status === 200 && r.data?.email === EMAIL);
+
   console.log("\nPassword change & reset");
   r = await req("/api/admin/account/password", { method: "PUT", json: { currentPassword: "nope", newPassword: "Another123" } });
   check("password change requires correct current password", r.status === 422);

@@ -7,7 +7,7 @@ Next.js 15 (App Router) · Tailwind CSS v4 · PostgreSQL + Prisma · secure cook
 ```bash
 cp .env.example .env            # then set SESSION_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
 npm install
-npm run db:up                   # PostgreSQL in Docker on port 5433
+npm run db:up                   # PostgreSQL in Docker on port 5434
 npm run db:migrate              # create tables
 npm run db:seed                 # 3 categories, 27 products, settings, first admin
 npm run build && npm start      # http://localhost:3000   (or: npm run dev)
